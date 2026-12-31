@@ -11,13 +11,13 @@ function Copy-ComPaciencia($de, $para) { for ($i = 1; ; $i++) { try { Copy-Item 
 $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"; $csc = "$fw\csc.exe"
 $refs = '/r:System.dll','/r:System.Xml.dll','/r:Microsoft.CSharp.dll','/r:System.Runtime.Serialization.dll','/r:System.Core.dll','/r:System.Management.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Xaml.dll',"/r:$fw\WPF\WindowsBase.dll","/r:$fw\WPF\PresentationCore.dll","/r:$fw\WPF\PresentationFramework.dll"
 Push-Location $c; try { python gera_xaml.py; if ($LASTEXITCODE) { throw 'tela com erro' } } finally { Pop-Location }
-& $csc /nologo /codepage:65001 /platform:x64 /optimize /target:exe "/out:$t\TesteLogica.exe" /r:System.Management.dll /r:System.Runtime.Serialization.dll "$c\Atualiza.cs" "$c\Lingua.cs" "$c\Opcoes.cs" "$c\Consumo.cs" "$c\Maquina.cs" "$c\Modos.cs" "$c\Hardware.cs" "$c\Quadros.cs" "$c\Extras.cs" "$c\TesteLogica.cs"
+& $csc /nologo /codepage:65001 /platform:x64 /optimize /target:exe "/out:$t\TesteLogica.exe" /r:System.Management.dll /r:System.Runtime.Serialization.dll "$c\Atualiza.cs" "$c\Lingua.cs" "$c\Opcoes.cs" "$c\Consumo.cs" "$c\Maquina.cs" "$c\Amd.cs" "$c\Modos.cs" "$c\Hardware.cs" "$c\Quadros.cs" "$c\Extras.cs" "$c\TesteLogica.cs"
 if ($LASTEXITCODE) { throw 'teste nao compilou' }
 & "$t\TesteLogica.exe"; if ($LASTEXITCODE) { throw 'logica com falha' }
 & $csc /nologo /codepage:65001 /platform:x64 /target:exe "/out:$t\GeraIcone.exe" $refs "$c\Marca.cs" "$c\GeraIcone.cs"
 if ($LASTEXITCODE) { throw 'gerador do icone nao compilou' }
 & "$t\GeraIcone.exe" "$c\ThermoDeck.ico" "$t\logo" "$t\testes\icones.png"; if ($LASTEXITCODE) { throw 'icone falhou' }
-$fontes = 'Lingua','LinguaTela','Opcoes','Inicio','Consumo','Maquina','Modos','Quadros','Hardware','Sistema','Extras','Arte','Marca','Tela','Atualiza','Sobre','Programa' | ForEach-Object { "$c\$_.cs" }
+$fontes = 'Lingua','LinguaTela','Opcoes','Inicio','Consumo','Maquina','Amd','Modos','Quadros','Hardware','Sistema','Extras','Arte','Marca','Tela','Atualiza','Sobre','Programa' | ForEach-Object { "$c\$_.cs" }
 $dentro = "/resource:$c\Janela.xaml,Janela.xaml","/resource:$c\Recursos.xaml,Recursos.xaml","/resource:$c\Sistema.xaml,Sistema.xaml","/resource:$c\Opcoes.xaml,Opcoes.xaml","/resource:$c\ThermoDeck.ico,ThermoDeck.ico","/win32icon:$c\ThermoDeck.ico"
 & $csc /nologo /codepage:65001 /platform:x64 /optimize /target:winexe "/out:$t\Previa.exe" $dentro $refs $fontes
 if ($LASTEXITCODE) { throw 'previa nao compilou' }

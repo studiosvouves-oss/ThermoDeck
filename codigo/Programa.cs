@@ -26,8 +26,8 @@ using GD = System.Drawing;
 [assembly: AssemblyProduct("ThermoDeck")]
 [assembly: AssemblyCompany("Studio Vouves")]
 [assembly: AssemblyCopyright("Lucas Wendesson | Studio Vouves")]
-[assembly: AssemblyVersion("3.3.0.0")]
-[assembly: AssemblyFileVersion("3.3.0.0")]
+[assembly: AssemblyVersion("3.4.0.0")]
+[assembly: AssemblyFileVersion("3.4.0.0")]
 
 namespace ThermoDeck
 {
@@ -37,7 +37,7 @@ namespace ThermoDeck
 #if TESTE
         public const string Versao = "0.1"; // para o teste de atualizacao
 #else
-        public const string Versao = "3.3";
+        public const string Versao = "3.4";
 #endif
         public static string Pasta = AppDomain.CurrentDomain.BaseDirectory;
         public static string Estado = System.IO.Path.Combine(Pasta, "estado.txt");
@@ -723,7 +723,7 @@ namespace ThermoDeck
             marcas = 8191; formato = 2; estilo = 0; Maquina.Possui = basico; Flutuar(5); calma(); Pintar(); calma(); Foto(System.IO.Path.Combine(dir, "previa-maquina-dados.png"), flut); rec.Show(); calma(); Foto(System.IO.Path.Combine(dir, "previa-maquina-recursos.png"), rec);
             op.WindowStartupLocation = WindowStartupLocation.Manual; op.Left = -4000; op.ShowActivated = false; MostrarOpcoes(); op.Show(); calma(); Foto(System.IO.Path.Combine(dir, "previa-opcoes.png"), op);
             for (int i = 0; i < 6; i++) MostrarAba(i); Lingua.Ingles = !Lingua.Ingles; Traduzir(); Lingua.Ingles = !Lingua.Ingles; Traduzir(); calma(); Foto(System.IO.Path.Combine(dir, "previa-opcoes-volta.png"), op);
-            Maquina.Possui = Tem.Tudo; Adaptar(); nova = new Atualiza.Nova { Versao = new Version(3, 4, 0) }; MostrarSobre(); Pintar(); calma(); Foto(System.IO.Path.Combine(dir, "previa-opcoes-nova.png"), op); Foto(System.IO.Path.Combine(dir, "previa-nova.png"), jan);
+            Maquina.Possui = Tem.Tudo; Adaptar(); nova = new Atualiza.Nova { Versao = new Version(3, 5, 0) }; MostrarSobre(); Pintar(); calma(); Foto(System.IO.Path.Combine(dir, "previa-opcoes-nova.png"), op); Foto(System.IO.Path.Combine(dir, "previa-nova.png"), jan);
             foreach (string r in new[] { "Procurando...", "Você já tem a versão mais nova", "O GitHub não respondeu. Tente mais tarde.", "Baixando...", "Instalando...", "Não deu para atualizar. Tente de novo." }) { recado = r; MostrarSobre(); } recado = ""; nova = null; Opcoes.Atualizar = false; MostrarSobre(); Lingua.F("Atualizado para a versão {0}", Versao); Lingua.T("Sobre o ThermoDeck");
             Maquina.Diagnostico(); File.WriteAllLines(System.IO.Path.Combine(dir, "previa-sem-traducao.txt"), LinguaTela.SemTraducao.Concat(Lingua.Faltando).ToArray());
             return 0;

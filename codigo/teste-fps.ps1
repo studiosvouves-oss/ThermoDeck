@@ -5,7 +5,7 @@ param([switch]$SoPrograma)
 $raiz='C:\ThermoDeck'; $saida=Join-Path (Split-Path $PSScriptRoot -Parent) 'testes\teste-fps.txt'; $t=Join-Path $env:TEMP 'ThermoDeck-fps'
 if(Get-Process ThermoDeck,VALORANT-Win64-Shipping -ErrorAction SilentlyContinue){ 'programa ou jogo aberto: teste nao iniciado' | Out-File $saida -Encoding utf8; return }
 New-Item -ItemType Directory -Force $t | Out-Null; Get-ChildItem $t -Filter *.txt | Remove-Item
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /platform:x64 "/out:$t\TesteFps.exe" /r:System.Management.dll "$PSScriptRoot\Consumo.cs" "$PSScriptRoot\Maquina.cs" "$PSScriptRoot\Modos.cs" "$PSScriptRoot\Quadros.cs" "$PSScriptRoot\Hardware.cs" "$PSScriptRoot\TesteFps.cs"
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /platform:x64 "/out:$t\TesteFps.exe" /r:System.Management.dll "$PSScriptRoot\Consumo.cs" "$PSScriptRoot\Maquina.cs" "$PSScriptRoot\Amd.cs" "$PSScriptRoot\Modos.cs" "$PSScriptRoot\Quadros.cs" "$PSScriptRoot\Hardware.cs" "$PSScriptRoot\TesteFps.cs"
 $r=@(); if(-not $SoPrograma){
 $p=Start-Process "$t\TesteFps.exe" 'mede' -PassThru -WindowStyle Hidden; if(-not $p.WaitForExit(40000)){ $p.Kill() }; $r=@(Get-Content "$t\saida.txt" -Encoding UTF8) }
 Add-Type -Namespace W -Name F -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(System.IntPtr h, out int p);'

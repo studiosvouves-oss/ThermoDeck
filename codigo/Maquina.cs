@@ -158,7 +158,7 @@ namespace ThermoDeck
         [DllImport("gdi32.dll")] static extern int D3DKMTOpenAdapterFromLuid(ref Abre a);
         [DllImport("gdi32.dll")] static extern int D3DKMTQueryAdapterInfo(ref Pergunta q);
 
-        public string Nome = ""; public bool Dedicada, Achou; double total; string luid; uint h; PerformanceCounterCategory motores, memoria;
+        public string Nome = ""; public uint Fabricante; public bool Dedicada, Achou; double total; string luid; uint h; PerformanceCounterCategory motores, memoria;
         Dictionary<string, CounterSample> antes = new Dictionary<string, CounterSample>();
         static T Metodo<T>(IntPtr o, int i) where T : class { return Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(Marshal.ReadIntPtr(o), i * IntPtr.Size), typeof(T)) as T; }
 
@@ -182,7 +182,7 @@ namespace ThermoDeck
                     {
                         if (Metodo<Descreve>(a, 10)(a, d) != 0) continue; uint fab = (uint)Marshal.ReadInt32(d, 256); if ((Marshal.ReadInt32(d, 304) & 2) != 0 || fab == 0x1414 || (semNvidia && fab == 0x10DE)) continue;
                         string n = Marshal.PtrToStringUni(d); double gb = Marshal.ReadInt64(d, 272) / 1073741824.0; bool ded = EhDedicada(fab, n, gb); double nota = gb + (ded ? 1000 : 0);
-                        if (nota > melhor) { melhor = nota; Nome = n; Dedicada = ded; total = gb; id = Marshal.ReadInt64(d, 296); Achou = true; }
+                        if (nota > melhor) { melhor = nota; Nome = n; Fabricante = fab; Dedicada = ded; total = gb; id = Marshal.ReadInt64(d, 296); Achou = true; }
                     }
                     finally { Marshal.Release(a); }
                 }

@@ -30,7 +30,7 @@ O programa pede administrador para ajustar o clock e ler o FPS.
 | Controle de ventoinhas | Testado só no Acer Nitro 5 AN515-57 |
 | Temperatura do processador | Notebooks Acer compatíveis. Nos outros, só quando o Windows informa |
 | Clock, uso, memória e FPS | Feito para qualquer computador com os requisitos; testado até agora em dois notebooks |
-| Temperatura e consumo da placa de vídeo | Placas NVIDIA |
+| Temperatura e consumo da placa de vídeo | Placas NVIDIA e AMD (o consumo em AMD ainda não foi testado em placa real) |
 
 O que o computador não informa fica escondido. O limite de clock não vale na bateria.
 

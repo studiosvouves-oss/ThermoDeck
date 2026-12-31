@@ -2,7 +2,7 @@
 $td='C:\ThermoDeck'; $o=Join-Path (Split-Path $PSScriptRoot -Parent) 'testes\teste-animacao.txt'; $t=Join-Path $env:TEMP 'ThermoDeck-anima'; $r=@()
 if(Get-Process ThermoDeck,VALORANT-Win64-Shipping -ErrorAction SilentlyContinue){ 'programa ou jogo aberto: teste nao iniciado' | Out-File $o -Encoding utf8; return }
 New-Item -ItemType Directory -Force "$t\guarda" | Out-Null; $c=$PSScriptRoot; $x="$t\Janela.exe"
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /platform:x64 "/out:$x" /r:System.Management.dll "$c\Lingua.cs" "$c\Consumo.cs" "$c\Maquina.cs" "$c\Modos.cs" "$c\Quadros.cs" "$c\Hardware.cs" "$c\TesteFps.cs" | Where-Object { $_ -match 'error' } | ForEach-Object { $r+=$_ }
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /platform:x64 "/out:$x" /r:System.Management.dll "$c\Lingua.cs" "$c\Consumo.cs" "$c\Maquina.cs" "$c\Amd.cs" "$c\Modos.cs" "$c\Quadros.cs" "$c\Hardware.cs" "$c\TesteFps.cs" | Where-Object { $_ -match 'error' } | ForEach-Object { $r+=$_ }
 Add-Type -Namespace W -Name A -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(System.IntPtr h, out int p);'
 function Get-Frente{ $q=0; [void][W.A]::GetWindowThreadProcessId([W.A]::GetForegroundWindow(),[ref]$q); (Get-Process -Id $q -ErrorAction SilentlyContinue).Name }
 function Mede($n){ $a=$d.TotalProcessorTime.TotalMilliseconds; $f=Get-Frente; Start-Sleep 6; $d.Refresh(); $v=[math]::Round(($d.TotalProcessorTime.TotalMilliseconds-$a)/60,1); $script:r+="$($n.PadRight(28)) $v% de um nucleo | na frente: $f, $(Get-Frente)"; $v }

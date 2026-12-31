@@ -273,14 +273,14 @@ namespace ThermoDeck
         readonly Dictionary<string, CounterSample> antes = new Dictionary<string, CounterSample>();
         CounterSample usoAntes; bool temUso;
         IntPtr gpu; bool temGpu;
-        readonly Dictionary<string, double> bases = new Dictionary<string, double>(); readonly Consumo consumo; readonly Video video;
+        readonly Dictionary<string, double> bases = new Dictionary<string, double>(); readonly Consumo consumo; readonly Video video; readonly Amd amd;
 
         public Uso()
         {
             try { consumo = new Consumo(); } catch { }
             if (!Maquina.Generico) try { temGpu = nvmlInit_v2() == 0 && nvmlDeviceGetHandleByIndex_v2(0, out gpu) == 0; } catch { }
             if (temGpu) { var b = new byte[96]; Maquina.NomeVideo = nvmlDeviceGetName(gpu, b, 96) == 0 ? System.Text.Encoding.ASCII.GetString(b).Split('\0')[0] : "NVIDIA"; Maquina.Possui |= Tem.Placa | Tem.Video; }
-            else try { video = new Video(Maquina.Generico); if (video.Achou) { Maquina.NomeVideo = video.Nome; Maquina.Possui |= Tem.Video | (video.Dedicada ? Tem.Placa : Tem.Nada); } else video = null; } catch (Exception) { video = null; }
+            else try { video = new Video(Maquina.Generico); if (video.Achou) { Maquina.NomeVideo = video.Nome; Maquina.Possui |= Tem.Video | (video.Dedicada ? Tem.Placa : Tem.Nada); } else video = null; if (video != null && video.Dedicada && video.Fabricante == 0x1002) amd = Amd.Abrir(video.Nome); } catch (Exception) { video = null; }
         }
 
         public void Ler(Leitura l)
@@ -311,7 +311,7 @@ namespace ThermoDeck
                 if (nvmlDeviceGetPowerUsage(gpu, out mw) == 0) l.GpuWatts = (int)Math.Round(mw / 1000.0);
                 if (nvmlDeviceGetCurrentClocksThrottleReasons(gpu, out fr) == 0) l.GpuFreio = fr;
             }
-            else if (video != null) video.Ler(l);
+            else if (video != null) { video.Ler(l); if (amd != null) amd.Ler(l); }
             if (consumo != null) try { double w = consumo.Ler(); if (w >= 0) l.CpuWatts = (int)Math.Round(w); } catch (IOException) { }
             var m = new Mem(); m.len = (uint)Marshal.SizeOf(typeof(Mem));
             if (GlobalMemoryStatusEx(ref m)) { l.RamUso = (int)m.carga; l.RamTotal = m.a / 1073741824.0; l.RamGb = (m.a - m.b) / 1073741824.0; }

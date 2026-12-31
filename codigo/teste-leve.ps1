@@ -2,7 +2,7 @@
 $td='C:\ThermoDeck'; $o=Join-Path (Split-Path $PSScriptRoot -Parent) 'testes\teste-leve.txt'; $t=Join-Path $env:TEMP 'ThermoDeck-leve'; $x="$t\Peso.exe"; $r=@()
 if(Get-Process ThermoDeck,VALORANT-Win64-Shipping -ErrorAction SilentlyContinue){ 'programa ou jogo aberto: teste nao iniciado' | Out-File $o -Encoding utf8; return }
 New-Item -ItemType Directory -Force "$t\guarda" | Out-Null; $c=$PSScriptRoot
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /platform:x64 /optimize "/out:$x" /r:System.Management.dll "$c\Lingua.cs" "$c\Consumo.cs" "$c\Maquina.cs" "$c\Modos.cs" "$c\Quadros.cs" "$c\Hardware.cs" "$c\TestePeso.cs" | Where-Object { $_ -match 'error' } | ForEach-Object { $r+=$_ }
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /platform:x64 /optimize "/out:$x" /r:System.Management.dll "$c\Lingua.cs" "$c\Consumo.cs" "$c\Maquina.cs" "$c\Amd.cs" "$c\Modos.cs" "$c\Quadros.cs" "$c\Hardware.cs" "$c\TestePeso.cs" | Where-Object { $_ -match 'error' } | ForEach-Object { $r+=$_ }
 Add-Type -Namespace W -Name J -MemberDefinition '
 public delegate bool C(System.IntPtr h, System.IntPtr l); [DllImport("user32.dll")] public static extern bool EnumWindows(C c, System.IntPtr l); [DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(System.IntPtr h, out int p);
 [DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr h); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowTextW(System.IntPtr h, System.Text.StringBuilder s, int n); [DllImport("user32.dll")] public static extern bool PostMessageW(System.IntPtr h, uint m, System.IntPtr w, System.IntPtr l);
