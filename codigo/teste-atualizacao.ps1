@@ -9,7 +9,7 @@ New-Item -ItemType Directory -Force "$t\web",$d | Out-Null; Remove-Item "$t\web\
 $tarefa=try{ Export-ScheduledTask ThermoDeck -ErrorAction Stop }catch{}
 $fw="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"; $refs='/r:System.Runtime.Serialization.dll','/r:Microsoft.CSharp.dll','/r:System.Core.dll','/r:System.Management.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Xaml.dll',"/r:$fw\WPF\WindowsBase.dll","/r:$fw\WPF\PresentationCore.dll","/r:$fw\WPF\PresentationFramework.dll"
 $fontes='Lingua','LinguaTela','Opcoes','Inicio','Consumo','Maquina','Modos','Quadros','Hardware','Sistema','Extras','Arte','Marca','Tela','Atualiza','Sobre','Programa' | ForEach-Object { "$c\$_.cs" }
-$dentro='Janela.xaml','Recursos.xaml','Sistema.xaml','Opcoes.xaml','Sobre.xaml','ThermoDeck.ico' | ForEach-Object { "/resource:$c\$_,$_" }
+$dentro='Janela.xaml','Recursos.xaml','Sistema.xaml','Opcoes.xaml','ThermoDeck.ico' | ForEach-Object { "/resource:$c\$_,$_" }
 $r+=@(& "$fw\csc.exe" /nologo /codepage:65001 /platform:x64 /optimize /define:TESTE /target:winexe "/out:$d\ThermoDeck.exe" "/win32manifest:$c\app.manifest" $dentro $refs $fontes | Where-Object { $_ -match 'error' })
 $hash=(Get-FileHash $inst.FullName -Algorithm SHA256).Hash.ToLower()
 function Publica($h){ [IO.File]::WriteAllText("$t\web\latest",'{"tag_name":"v'+$v+'","draft":false,"prerelease":false,"assets":[{"name":"'+$inst.Name+'","browser_download_url":"http://127.0.0.1:8765/'+$inst.Name+'","digest":"sha256:'+$h+'"}]}') }

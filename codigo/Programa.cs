@@ -26,8 +26,8 @@ using GD = System.Drawing;
 [assembly: AssemblyProduct("ThermoDeck")]
 [assembly: AssemblyCompany("Studio Vouves")]
 [assembly: AssemblyCopyright("Lucas Wendesson | Studio Vouves")]
-[assembly: AssemblyVersion("3.2.0.0")]
-[assembly: AssemblyFileVersion("3.2.0.0")]
+[assembly: AssemblyVersion("3.3.0.0")]
+[assembly: AssemblyFileVersion("3.3.0.0")]
 
 namespace ThermoDeck
 {
@@ -37,7 +37,7 @@ namespace ThermoDeck
 #if TESTE
         public const string Versao = "0.1"; // para o teste de atualizacao
 #else
-        public const string Versao = "3.2";
+        public const string Versao = "3.3";
 #endif
         public static string Pasta = AppDomain.CurrentDomain.BaseDirectory;
         public static string Estado = System.IO.Path.Combine(Pasta, "estado.txt");
@@ -134,7 +134,7 @@ namespace ThermoDeck
         static T Op<T>(string n) where T : class { return op.FindName(n) as T; }
         static void JanelaOpcoes()
         {
-            Peca<Button>("AbrirOpcoes").Click += delegate { MostrarOpcoes(); AbrirJanelinha(op); };
+            Peca<Button>("AbrirOpcoes").Click += delegate { MostrarOpcoes(); MostrarSobre(); AbrirJanelinha(op); };
             for (int i = 0; i < 2; i++) { int n = i; Op<RadioButton>("L" + i).Click += delegate { Opcoes.Idioma = n == 0 ? "pt" : "en"; Lingua.Ingles = n == 1; Salvar(); Traduzir(); }; }
             for (int i = 0; i < 3; i++) { int n = i; Op<RadioButton>("K" + i).Click += delegate { Opcoes.Atalho = n; LigarAtalho(); Salvar(); MostrarRecursos(); }; }
             Action<string, Action<bool>> marca = (nome, poe) => { var c = Op<CheckBox>(nome); c.Click += delegate { poe(c.IsChecked == true); Salvar(); }; };
@@ -270,8 +270,8 @@ namespace ThermoDeck
         // Janelas pequenas: Monitorar recursos e Informacoes do sistema
         static void Janelinhas()
         {
-            rec = Carregar("Recursos.xaml"); sis = Carregar("Sistema.xaml"); op = Carregar("Opcoes.xaml"); sob = Carregar("Sobre.xaml"); JanelaOpcoes(); JanelaSobre();
-            foreach (var w in new[] { rec, sis, op, sob })
+            rec = Carregar("Recursos.xaml"); sis = Carregar("Sistema.xaml"); op = Carregar("Opcoes.xaml"); JanelaOpcoes(); JanelaSobre();
+            foreach (var w in new[] { rec, sis, op })
             {
                 var x = w; Escura(x); x.Icon = jan.Icon; x.Closing += delegate(object s, System.ComponentModel.CancelEventArgs e) { if (!saindo) { e.Cancel = true; x.Hide(); jan.Activate(); } };
                 x.PreviewKeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Escape) x.Close(); };
@@ -369,7 +369,7 @@ namespace ThermoDeck
             jan.Closing += delegate(object s, System.ComponentModel.CancelEventArgs e)
             {
                 if (saindo) return; e.Cancel = true; if (!Opcoes.Bandeja) { jan.Dispatcher.BeginInvoke(new Action(Encerrar)); return; }
-                rec.Hide(); sis.Hide(); op.Hide(); sob.Hide(); jan.Hide();
+                rec.Hide(); sis.Hide(); op.Hide(); jan.Hide();
                 if (!avisouBandeja) { avisouBandeja = true; bandeja.ShowBalloonTip(5000, NomeApp, Lingua.T("Continuo ligado ao lado do relógio. Para sair, clique com o botão direito no ícone."), WF.ToolTipIcon.Info); }
             };
             jan.Title = NomeApp; using (var ic = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("ThermoDeck.ico")) jan.Icon = System.Windows.Media.Imaging.BitmapFrame.Create(ic, System.Windows.Media.Imaging.BitmapCreateOptions.None, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad); Peca<TextBlock>("Nome").Text = NomeApp;
@@ -393,7 +393,7 @@ namespace ThermoDeck
             Peca<Image>("ArteGpuBrilho").Source = Arte.BrilhoPlaca(); Peca<Image>("ArteAroBrilho").Source = Arte.BrilhoAro();
             motor = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
             motor.Tick += delegate { giro.Angle = (giro.Angle + Math.Max(atual.CpuRpm, atual.GpuRpm) / 12.0 * .033) % 360; };
-            foreach (var w in new[] { jan, rec, sis, op, sob }) { w.Activated += delegate { Motor(); }; w.Deactivated += delegate { jan.Dispatcher.BeginInvoke(new Action(Motor)); }; } jan.IsVisibleChanged += delegate { Motor(); }; jan.StateChanged += delegate { Motor(); };
+            foreach (var w in new[] { jan, rec, sis, op }) { w.Activated += delegate { Motor(); }; w.Deactivated += delegate { jan.Dispatcher.BeginInvoke(new Action(Motor)); }; } jan.IsVisibleChanged += delegate { Motor(); }; jan.StateChanged += delegate { Motor(); };
             jan.Loaded += delegate { Pintar(); }; Peca<Slider>("Clock").Minimum = Energia.Minimo; Peca<Slider>("Clock").Maximum = Energia.Livre; op.MaxHeight = rec.MaxHeight = SystemParameters.WorkArea.Height;
             if (previa) Maquina.Possui = Tem.Tudo; Adaptar();
             if (previa) { UsarModo(1); return; }
@@ -408,7 +408,7 @@ namespace ThermoDeck
             jan.SizeChanged += delegate { if (jan.WindowState == WindowState.Normal && jan.IsVisible) { janW = jan.Width; janH = jan.Height; guarda.Stop(); guarda.Start(); } };
         }
 
-        static bool EmUso { get { return jan.IsActive || rec.IsActive || sis.IsActive || op.IsActive || sob.IsActive; } } // o ThermoDeck e a janela em uso: fora disso a animacao congela, os numeros nao
+        static bool EmUso { get { return jan.IsActive || rec.IsActive || sis.IsActive || op.IsActive; } } // o ThermoDeck e a janela em uso: fora disso a animacao congela, os numeros nao
         static void Motor()
         {
             bool ver = jan.IsVisible && jan.WindowState != WindowState.Minimized;
@@ -580,7 +580,7 @@ namespace ThermoDeck
             if (flut != null && flutPos > 0) flut.Atualizar(l, cor, cg, freio.Cpu || freio.Gpu, h);
             if (!jan.IsVisible || jan.WindowState == WindowState.Minimized) return;
             Brush bc = new SolidColorBrush(cor), bg = new SolidColorBrush(cg), bm = new SolidColorBrush(cm);
-            jan.Resources["Destaque"] = rec.Resources["Destaque"] = sis.Resources["Destaque"] = op.Resources["Destaque"] = sob.Resources["Destaque"] = bm; Peca<Border>("ColCpu").Resources["Destaque"] = bc; Peca<Border>("ColGpu").Resources["Destaque"] = bg; Peca<Border>("ColClock").Resources["Destaque"] = bc;
+            jan.Resources["Destaque"] = rec.Resources["Destaque"] = sis.Resources["Destaque"] = op.Resources["Destaque"] = bm; Peca<Border>("ColCpu").Resources["Destaque"] = bc; Peca<Border>("ColGpu").Resources["Destaque"] = bg; Peca<Border>("ColClock").Resources["Destaque"] = bc;
             if (cor != artC) { artC = cor; Peca<Image>("ArteCpu").Source = Arte.Processador(cor); }
             if (cg != artG) { artG = cg; Peca<Image>("ArteGpu").Source = Maquina.Da(Tem.Placa) ? Arte.Placa(cg) : Arte.Processador(cg); var d = Arte.Helice(cg, Arte.RaioCooler, 9); helices[0].Trocar(d); helices[1].Trocar(d); }
             if (cm != artM) { artM = cm; Peca<Image>("ArteAro").Source = Arte.Aro(cm); helices[2].Trocar(Arte.Helice(cm, 62, 9)); }
@@ -629,7 +629,7 @@ namespace ThermoDeck
         {
             if (saindo) return; saindo = true;
             parar.E.Set(); if (obreiro != null) obreiro.Join(8000);
-            motor.Stop(); if (flut != null) flut.Close(); rec.Close(); sis.Close(); op.Close(); sob.Close(); bandeja.Visible = false; bandeja.Dispose(); jan.Close(); Application.Current.Shutdown();
+            motor.Stop(); if (flut != null) flut.Close(); rec.Close(); sis.Close(); op.Close(); bandeja.Visible = false; bandeja.Dispose(); jan.Close(); Application.Current.Shutdown();
         }
 
         // Teste real: passa pelos modos com carga leve, anota e fotografa a janela
@@ -723,8 +723,7 @@ namespace ThermoDeck
             marcas = 8191; formato = 2; estilo = 0; Maquina.Possui = basico; Flutuar(5); calma(); Pintar(); calma(); Foto(System.IO.Path.Combine(dir, "previa-maquina-dados.png"), flut); rec.Show(); calma(); Foto(System.IO.Path.Combine(dir, "previa-maquina-recursos.png"), rec);
             op.WindowStartupLocation = WindowStartupLocation.Manual; op.Left = -4000; op.ShowActivated = false; MostrarOpcoes(); op.Show(); calma(); Foto(System.IO.Path.Combine(dir, "previa-opcoes.png"), op);
             for (int i = 0; i < 6; i++) MostrarAba(i); Lingua.Ingles = !Lingua.Ingles; Traduzir(); Lingua.Ingles = !Lingua.Ingles; Traduzir(); calma(); Foto(System.IO.Path.Combine(dir, "previa-opcoes-volta.png"), op);
-            sob.WindowStartupLocation = WindowStartupLocation.Manual; sob.Left = -4000; sob.ShowActivated = false; sob.Show(); calma(); Foto(System.IO.Path.Combine(dir, "previa-sobre.png"), sob);
-            Maquina.Possui = Tem.Tudo; Adaptar(); nova = new Atualiza.Nova { Versao = new Version(3, 3, 0) }; MostrarSobre(); Pintar(); calma(); Foto(System.IO.Path.Combine(dir, "previa-sobre-nova.png"), sob); Foto(System.IO.Path.Combine(dir, "previa-nova.png"), jan);
+            Maquina.Possui = Tem.Tudo; Adaptar(); nova = new Atualiza.Nova { Versao = new Version(3, 4, 0) }; MostrarSobre(); Pintar(); calma(); Foto(System.IO.Path.Combine(dir, "previa-opcoes-nova.png"), op); Foto(System.IO.Path.Combine(dir, "previa-nova.png"), jan);
             foreach (string r in new[] { "Procurando...", "Você já tem a versão mais nova", "O GitHub não respondeu. Tente mais tarde.", "Baixando...", "Instalando...", "Não deu para atualizar. Tente de novo." }) { recado = r; MostrarSobre(); } recado = ""; nova = null; Opcoes.Atualizar = false; MostrarSobre(); Lingua.F("Atualizado para a versão {0}", Versao); Lingua.T("Sobre o ThermoDeck");
             Maquina.Diagnostico(); File.WriteAllLines(System.IO.Path.Combine(dir, "previa-sem-traducao.txt"), LinguaTela.SemTraducao.Concat(Lingua.Faltando).ToArray());
             return 0;

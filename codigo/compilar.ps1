@@ -18,7 +18,7 @@ if ($LASTEXITCODE) { throw 'teste nao compilou' }
 if ($LASTEXITCODE) { throw 'gerador do icone nao compilou' }
 & "$t\GeraIcone.exe" "$c\ThermoDeck.ico" "$t\logo" "$t\testes\icones.png"; if ($LASTEXITCODE) { throw 'icone falhou' }
 $fontes = 'Lingua','LinguaTela','Opcoes','Inicio','Consumo','Maquina','Modos','Quadros','Hardware','Sistema','Extras','Arte','Marca','Tela','Atualiza','Sobre','Programa' | ForEach-Object { "$c\$_.cs" }
-$dentro = "/resource:$c\Janela.xaml,Janela.xaml","/resource:$c\Recursos.xaml,Recursos.xaml","/resource:$c\Sistema.xaml,Sistema.xaml","/resource:$c\Opcoes.xaml,Opcoes.xaml","/resource:$c\Sobre.xaml,Sobre.xaml","/resource:$c\ThermoDeck.ico,ThermoDeck.ico","/win32icon:$c\ThermoDeck.ico"
+$dentro = "/resource:$c\Janela.xaml,Janela.xaml","/resource:$c\Recursos.xaml,Recursos.xaml","/resource:$c\Sistema.xaml,Sistema.xaml","/resource:$c\Opcoes.xaml,Opcoes.xaml","/resource:$c\ThermoDeck.ico,ThermoDeck.ico","/win32icon:$c\ThermoDeck.ico"
 & $csc /nologo /codepage:65001 /platform:x64 /optimize /target:winexe "/out:$t\Previa.exe" $dentro $refs $fontes
 if ($LASTEXITCODE) { throw 'previa nao compilou' }
 # previas nos dois idiomas ao mesmo tempo
@@ -48,6 +48,6 @@ New-Item -ItemType Directory -Force "$projeto\logo", "$projeto\testes\ingles" | 
 foreach ($f in Get-ChildItem "$t\testes" -File) { Copy-ComPaciencia $f.FullName "$projeto\testes" }
 foreach ($f in Get-ChildItem "$t\testes\ingles" -File) { Copy-ComPaciencia $f.FullName "$projeto\testes\ingles" }
 foreach ($f in Get-ChildItem "$t\logo" -File) { Copy-ComPaciencia $f.FullName "$projeto\logo" }
-foreach ($x in 'Janela','Recursos','Sistema','Opcoes','Sobre','Instalador') { Copy-ComPaciencia "$c\$x.xaml" $codigo }; Copy-ComPaciencia "$c\ThermoDeck.ico" $codigo
+foreach ($x in 'Janela','Recursos','Sistema','Opcoes','Instalador') { Copy-ComPaciencia "$c\$x.xaml" $codigo }; Copy-ComPaciencia "$c\ThermoDeck.ico" $codigo
 Remove-Item $t -Recurse -Force
 if ($SoPrevia) { 'previa pronta em testes' } else { "compilado em $Destino" }

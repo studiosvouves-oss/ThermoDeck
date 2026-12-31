@@ -182,23 +182,24 @@ sis = janela('Informações do sistema', 600, 'Height="470"', '  <DockPanel Marg
 def opt(n, t): return f'<CheckBox x:Name="{n}" Content="{t}"/>'
 def esc(g, n, t): return f'<RadioButton x:Name="{n}" GroupName="{g}" Margin="3,0"><TextBlock Text="{t}" FontSize="13"/></RadioButton>'
 erro = lambda n, t: f'<TextBlock x:Name="{n}" Text="{t}" FontSize="12.5" Foreground="#FF8A7A" TextWrapping="Wrap" Margin="0,5,0,0" Visibility="Collapsed"/>'
-opc = janela('Opções', 480, 'SizeToContent="Height"', f"""  <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22,16,22,18">
-    {tit('Idioma','0,0,0,7')}<UniformGrid Rows="1" Margin="-3,0">{esc('idioma','L0','Português')}{esc('idioma','L1','English')}</UniformGrid>
-    {tit('Ao iniciar','0,16,0,4')}{opt('OpInicio','Iniciar com o Windows')}{erro('ErroInicio','O Windows não aceitou. Tente de novo.')}{opt('OpMinimizado','Iniciar minimizado, ao lado do relógio')}
-    {tit('Ao fechar no X','0,14,0,4')}{opt('OpBandeja','Continuar ligado ao lado do relógio')}
-    {tit('Atalho para mostrar os dados na tela','0,14,0,7')}<UniformGrid Rows="1" Margin="-3,0">{esc('atalho','K0','Ctrl + Shift + F10')}{esc('atalho','K1','Ctrl + Shift + F9')}{esc('atalho','K2','Desligado')}</UniformGrid>{erro('ErroAtalho','Outro programa já usa este atalho. Escolha outro.')}
-    {tit('Durante o jogo','0,16,0,4')}{opt('OpLeve','Modo leve com jogo em tela cheia')}<TextBlock Text="Pausa FPS, planilha, gráficos e dados na tela para não pesar. O clock e a ventoinha do modo escolhido continuam valendo." FontSize="12.5" TextWrapping="Wrap" Style="{{StaticResource Fraco}}" Margin="0,4,0,0"/>
-    {tit('Registros e avisos','0,16,0,4')}{opt('OpGravar','Gravar uma planilha por dia (guarda 30 dias)')}{opt('OpAvisar','Avisar no Windows quando o calor frear o desempenho')}
-    {tit('Atualização','0,16,0,4')}{opt('OpAtualizar','Atualizar sozinho quando sair versão nova')}<TextBlock Text="Só consulta a página do programa no GitHub. Não atualiza com jogo em tela cheia." FontSize="12.5" TextWrapping="Wrap" Style="{{StaticResource Fraco}}" Margin="0,4,0,0"/>
-    <DockPanel Margin="0,16,0,0"><Button x:Name="AbrirSobre" DockPanel.Dock="Right"><TextBlock Text="Sobre" FontSize="13"/></Button><TextBlock x:Name="OpVersao" FontSize="12.5" Style="{{StaticResource Fraco}}" VerticalAlignment="Center"/></DockPanel>
+def cartao(l, c, t, corpo): return f'<Border Grid.Row="{l}" Grid.Column="{c}" Background="#211C19" CornerRadius="12" Padding="18,14,18,16" Margin="{"0,0,6,12" if c == 0 else "6,0,0,12"}"><StackPanel>{tit(t,"0,0,0,8")}{corpo}</StackPanel></Border>'
+opc = janela('Opções', 860, 'SizeToContent="Height"', f"""  <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="18,18,18,18">
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      {cartao(0,0,'Idioma',f"""<UniformGrid Rows="1" Margin="-3,0">{esc('idioma','L0','Português')}{esc('idioma','L1','English')}</UniformGrid>""")}
+      {cartao(0,1,'Atalho para mostrar os dados na tela',f"""<UniformGrid Rows="1" Margin="-3,0">{esc('atalho','K0','Ctrl + Shift + F10')}{esc('atalho','K1','Ctrl + Shift + F9')}{esc('atalho','K2','Desligado')}</UniformGrid>{erro('ErroAtalho','Outro programa já usa este atalho. Escolha outro.')}""")}
+      {cartao(1,0,'Abrir e fechar',opt('OpInicio','Iniciar com o Windows')+erro('ErroInicio','O Windows não aceitou. Tente de novo.')+opt('OpMinimizado','Iniciar minimizado, ao lado do relógio')+opt('OpBandeja','Continuar ligado ao fechar no X'))}
+      {cartao(1,1,'Durante o jogo',opt('OpLeve','Modo leve com jogo em tela cheia')+"""<TextBlock Text="Pausa FPS, planilha, gráficos e dados na tela. O clock e a ventoinha do modo escolhido continuam valendo." FontSize="12.5" TextWrapping="Wrap" Style="{StaticResource Fraco}" Margin="0,6,0,0"/>""")}
+      {cartao(2,0,'Registros e avisos',opt('OpGravar','Gravar uma planilha por dia (guarda 30 dias)')+opt('OpAvisar','Avisar quando o calor frear o desempenho'))}
+      {cartao(2,1,'Atualização',opt('OpAtualizar','Atualizar sozinho quando sair versão nova').replace('/>',' ToolTip="Só consulta a página do programa no GitHub. Não atualiza com jogo em tela cheia."/>')+"""<DockPanel Margin="0,8,0,0"><Button x:Name="Procurar" DockPanel.Dock="Right" Margin="12,0,0,0"><TextBlock x:Name="ProcurarTexto" FontSize="13"/></Button><TextBlock x:Name="SobreEstado" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Style="{StaticResource Fraco}"/></DockPanel>""")}
+    </Grid>
+    <Border Background="#211C19" CornerRadius="12" Padding="18,16"><DockPanel>
+      <Button x:Name="Site" DockPanel.Dock="Right" VerticalAlignment="Center"><TextBlock Text="Ver no GitHub" FontSize="13"/></Button>
+      <Image x:Name="SobreLogo" Width="52" Height="52"/>
+      <StackPanel Margin="14,0,0,0" VerticalAlignment="Center"><TextBlock Text="ThermoDeck" FontSize="21"/><TextBlock x:Name="OpVersao" FontSize="12.5" Style="{{StaticResource Fraco}}" Margin="0,1,0,0"/></StackPanel>
+      <Border Width="1" Background="#3D342E" Margin="22,4"/>
+      <StackPanel VerticalAlignment="Center"><TextBlock x:Name="Autor" FontSize="16"><Run Text="Lucas Wendesson | Studio Vouves"/></TextBlock><TextBlock x:Name="Cargos" FontSize="12.5" Margin="0,3,0,0" Style="{{StaticResource Fraco}}"><Run Text="Web Designer | Editor | UX/UI"/></TextBlock></StackPanel>
+    </DockPanel></Border>
   </StackPanel></ScrollViewer>""")
-sob = janela('Sobre', 440, 'SizeToContent="Height"', '''  <StackPanel Margin="26,24,26,22">
-    <StackPanel Orientation="Horizontal"><Image x:Name="SobreLogo" Width="72" Height="72"/><StackPanel Margin="18,0,0,0" VerticalAlignment="Center"><TextBlock Text="ThermoDeck" FontSize="27"/><TextBlock x:Name="SobreVersao" FontSize="13" Style="{StaticResource Fraco}"/></StackPanel></StackPanel>
-    <TextBlock Text="Temperatura, clock, consumo, ventoinhas e FPS." TextWrapping="Wrap" Margin="0,18,0,0"/>
-    <Border Background="#211C19" CornerRadius="12" Padding="18,14,18,16" Margin="0,18,0,0"><StackPanel><TextBlock Text="Criado por" FontSize="12.5" Style="{StaticResource Fraco}"/><TextBlock x:Name="Autor" FontSize="19" Margin="0,3,0,0"><Run Text="Lucas Wendesson | Studio Vouves"/></TextBlock><TextBlock x:Name="Cargos" FontSize="13" Margin="0,5,0,0" Style="{StaticResource Fraco}"><Run Text="Web Designer | Editor | UX/UI"/></TextBlock></StackPanel></Border>
-    <DockPanel Margin="0,18,0,0"><Button x:Name="Procurar" DockPanel.Dock="Right" Margin="12,0,0,0"><TextBlock x:Name="ProcurarTexto" FontSize="13"/></Button><TextBlock x:Name="SobreEstado" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"/></DockPanel>
-    <Button x:Name="Site" HorizontalAlignment="Left" Margin="0,14,0,0"><TextBlock Text="Ver no GitHub" FontSize="13"/></Button>
-  </StackPanel>''')
 inst = janela('Instalador do ThermoDeck', 560, 'Height="400"', """  <Grid Background="#161311"><DockPanel Margin="30,26,30,24">
     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal"><Image x:Name="Logo" Width="60" Height="60"/><StackPanel Margin="16,0,0,0" VerticalAlignment="Center"><TextBlock Text="ThermoDeck" FontSize="27"/><TextBlock x:Name="Versao" FontSize="13" Style="{StaticResource Fraco}"/></StackPanel></StackPanel>
     <DockPanel DockPanel.Dock="Bottom" LastChildFill="False"><Button x:Name="Acao" DockPanel.Dock="Right" IsDefault="True" Margin="10,0,0,0" MinWidth="130" Cursor="Hand"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="b" CornerRadius="9" Background="{DynamicResource Destaque}" BorderThickness="1.5" BorderBrush="Transparent" Padding="18,9"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#F3EDE6"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#F3EDE6"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template><TextBlock x:Name="AcaoTexto" FontSize="15" Foreground="#161311" TextAlignment="Center"/></Button><Button x:Name="Fechar" DockPanel.Dock="Right" IsCancel="True"><TextBlock x:Name="FecharTexto" Text="Cancelar" FontSize="15"/></Button></DockPanel>
@@ -208,6 +209,6 @@ inst = janela('Instalador do ThermoDeck', 560, 'Height="400"', """  <Grid Backgr
         <CheckBox x:Name="NaMesa" Content="Criar atalho na área de trabalho" Margin="0,14,0,0"/></StackPanel>
       <CheckBox x:Name="Apagar" Content="Apagar também minhas configurações e registros" Margin="0,18,0,0"/></StackPanel></DockPanel></Grid>""")
 import xml.dom.minidom
-for nome, t in (('Janela',x),('Recursos',rec),('Sistema',sis),('Opcoes',opc),('Sobre',sob),('Instalador',inst)):
+for nome, t in (('Janela',x),('Recursos',rec),('Sistema',sis),('Opcoes',opc),('Instalador',inst)):
     xml.dom.minidom.parseString(t.encode()); open(nome+'.xaml','w',encoding='utf-8').write(t)
 print('xaml ok')

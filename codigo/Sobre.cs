@@ -9,30 +9,27 @@ using WF = System.Windows.Forms;
 
 namespace ThermoDeck
 {
-    // Janela Sobre e atualizacao
+    // Parte de baixo das Opcoes: credito e atualizacao
     public static partial class Programa
     {
-        static Window sob; static Atualiza.Nova nova; static bool ocupado; static string recado = ""; static DateTime ultimaCheia = DateTime.MinValue, ultimaBusca = DateTime.MinValue;
+        static Atualiza.Nova nova; static bool ocupado; static string recado = ""; static DateTime ultimaCheia = DateTime.MinValue, ultimaBusca = DateTime.MinValue;
         static string Tentada { get { return System.IO.Path.Combine(Pasta, "atualizacao.txt"); } }
-        static T So<T>(string n) where T : class { return sob.FindName(n) as T; }
 
         static void JanelaSobre()
         {
-            So<Image>("SobreLogo").Source = Marca.Imagem(3, false, false, 72); So<TextBlock>("SobreVersao").Text = Lingua.F("Versão {0}", Versao);
-            Op<Button>("AbrirSobre").Click += delegate { AbrirSobre(); };
-            So<Button>("Site").Click += delegate { try { Process.Start(Atualiza.Pagina); } catch (Exception e) { Registrar(e); } };
-            So<Button>("Procurar").Click += async delegate { if (nova != null) await Atualizar(); else await Buscar(true); };
+            Op<Image>("SobreLogo").Source = Marca.Imagem(3, false, false, 52);
+            Op<Button>("Site").Click += delegate { try { Process.Start(Atualiza.Pagina); } catch (Exception e) { Registrar(e); } };
+            Op<Button>("Procurar").Click += async delegate { if (nova != null) await Atualizar(); else await Buscar(true); };
             Peca<Button>("Novidade").Click += async delegate { await Atualizar(); };
             MostrarSobre();
         }
 
-        static void AbrirSobre() { if (!jan.IsVisible) Abrir(); MostrarSobre(); AbrirJanelinha(sob); }
+        static void AbrirSobre() { if (!jan.IsVisible) Abrir(); MostrarOpcoes(); MostrarSobre(); AbrirJanelinha(op); }
 
         static void MostrarSobre()
         {
-            So<TextBlock>("SobreVersao").Text = Lingua.F("Versão {0}", Versao);
-            So<TextBlock>("SobreEstado").Text = recado != "" ? Lingua.T(recado) : nova != null ? Lingua.F("Versão {0} disponível", nova.Nome) : Lingua.T(Opcoes.Atualizar ? "Procura sozinho por versão nova" : "Atualização automática desligada");
-            So<TextBlock>("ProcurarTexto").Text = Lingua.T(nova != null ? "Atualizar" : "Procurar"); So<Button>("Procurar").IsEnabled = !ocupado;
+            Op<TextBlock>("SobreEstado").Text = recado != "" ? Lingua.T(recado) : nova != null ? Lingua.F("Versão {0} disponível", nova.Nome) : Lingua.F("Versão {0} instalada", Versao);
+            Op<TextBlock>("ProcurarTexto").Text = Lingua.T(nova != null ? "Atualizar" : "Procurar agora"); Op<Button>("Procurar").IsEnabled = !ocupado;
             var b = Peca<Button>("Novidade"); b.Visibility = nova != null ? Visibility.Visible : Visibility.Collapsed; b.IsEnabled = !ocupado; Peca<TextBlock>("Aviso").MaxWidth = nova != null ? 190 : 345;
             if (nova != null) Peca<TextBlock>("NovidadeTexto").Text = Lingua.F("Atualizar para {0}", nova.Nome);
         }

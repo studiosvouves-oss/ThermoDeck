@@ -18,8 +18,8 @@ using ThermoDeck;
 [assembly: AssemblyProduct("ThermoDeck")]
 [assembly: AssemblyCompany("Studio Vouves")]
 [assembly: AssemblyCopyright("Lucas Wendesson | Studio Vouves")]
-[assembly: AssemblyVersion("3.2.0.0")]
-[assembly: AssemblyFileVersion("3.2.0.0")]
+[assembly: AssemblyVersion("3.3.0.0")]
+[assembly: AssemblyFileVersion("3.3.0.0")]
 
 // Um arquivo so: leva o ThermoDeck.exe dentro. A copia dele na pasta do programa e o desinstalador.
 // Nao baixa nada e nao usa a internet: quem baixa a versao nova e o programa. Opcoes: /silencioso /pasta=... /desinstalar /tudo /atualizar /painel
